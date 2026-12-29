@@ -1,0 +1,10 @@
+.originals{text-align:center}
+.originals .print{padding:6px;background:white;transform:rotate(-1deg);box-shadow:1px 3px 8px #18396638;margin:4px 0 0}
+.print img{width:284px;height:287px;object-fit:contain;display:block}
+.caption,.filmstrip{display:flex;align-items:center;justify-content:space-between}
+.caption{font:600 16px "Songti SC";margin:4px 0}
+.caption button{font:24px Georgia;padding:0 12px;color:var(--blue)}
+.filmstrip{border-top:1px dashed #7e9ac7;padding-top:8px}
+.filmstrip button{padding:2px;border:1px solid transparent}
+.filmstrip img{width:31px;height:36px;display:block;object-fit:cover;border-radius:2px}
+.filmstrip .selected{border-color:var(--red)}

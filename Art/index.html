@@ -1,0 +1,82 @@
+<!doctype html><meta charset=utf-8>
+<style>
+*{user-select:none;box-sizing:border-box}body{margin:0;font:13px -apple-system,"PingFang SC";color:#fff8f3;overflow:hidden}
+#kitty{position:absolute;bottom:3px;width:100%;filter:drop-shadow(0 3px 3px #281e1645)}canvas{display:block;width:100%;height:auto}
+#say{position:absolute;left:50%;top:4px;transform:translateX(-50%);white-space:nowrap;font-size:5.5vw;background:#35261fe8;border-radius:18px;padding:6px 12px;opacity:0;transition:.25s}#say.on{opacity:1}
+.particle{position:absolute;animation:float 1.6s forwards;font-size:10vw;color:#ffcfa4}@keyframes float{to{transform:translateY(-65px);opacity:0}}
+.cup{position:absolute;width:15vw;height:16vw;right:18%;bottom:21%;border-radius:16% 16% 38% 38%;background:linear-gradient(90deg,#84644d,#faf0d7 37%,#dbc6aa);border-top:3px solid #6d4b36;animation:tip 2.35s both;transform-origin:right bottom}
+.cup:after{content:'';position:absolute;top:14%;right:-40%;width:44%;height:48%;border:1.5vw solid #dbc6aa;border-left:none;border-radius:0 100% 100% 0}
+@keyframes tip{0%,15%{transform:none}38%{transform:rotate(95deg) translateX(14vw)}49%,86%{transform:rotate(87deg) translateX(18vw);opacity:1}100%{opacity:0;transform:rotate(90deg) translateX(18vw)}}
+#panel{height:100vh;padding:14px 16px;background:linear-gradient(135deg,#453933f5,#231f1df7);border:1px solid #ffffff38;border-radius:23px}
+header,nav,.switch,.line,.rail{display:flex;align-items:center;justify-content:space-between}
+header{font:600 18px "Songti SC",serif}header img{width:33px;height:33px;object-fit:cover;border-radius:50%;margin-right:9px;vertical-align:middle}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:6px;border-radius:9px}button:hover,button.on{background:#fff2df1f;color:#ffcca4}
+nav{margin:9px 0;border-bottom:1px solid #ffffff24;padding-bottom:5px}nav .active,.chosen,.go{color:#ffc697}
+main{height:calc(100vh - 117px);overflow:auto}main::-webkit-scrollbar{width:0}
+.rail button{padding:2px;font-size:23px}.rail .piece{font-size:12px}.piece img{display:block;width:82px;height:93px;object-fit:contain;filter:drop-shadow(0 4px 5px #120b0966)}
+small,.zone,.hint,.by{font:12px -apple-system;color:#cfbcb1;line-height:1.6}.by,.zone,aside{text-align:center;margin:5px 0}
+aside img,.memory{display:block;width:100%;height:247px;object-fit:contain;border-radius:15px}.memory{height:123px}
+.sky{margin:4px 0;line-height:1.7}.sky strong{font-size:25px;float:right;margin-top:-26px}.line,.day,.letter,.collect div{border-bottom:1px solid #fff2e51f;padding:4px 0}.day{display:grid;grid-template-columns:50px 1fr 50px 78px}
+.stats,.journal,article{line-height:1.95}.journal{font:16px/1.95 "Songti SC",serif;color:#ffe7cd}.letter{display:flex;gap:10px;width:100%;text-align:left;align-items:center}.letter em{margin-left:auto}article img{max-width:100%;max-height:165px}.collect{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0}select{background:#634e43}option{color:#372720}
+.closet #panel{border:0;background:none;padding:4px}
+.closet header,.closet .hint,.closet .by{display:none}
+.closet main{height:135px}.closet nav{margin:0 10px;padding:2px 8px;background:#302724ed;border:0;border-radius:24px}
+.closet .rail button{border-radius:50%;background:#302724ed;width:26px;margin-top:34px}
+.closet .rail .piece{background:none;margin:0;width:88px}
+.closet .piece span{background:#302724ed;padding:4px 7px;border-radius:15px}
+.closet .piece img{height:97px;margin:0 auto 6px;transition:transform .2s}
+.closet .piece:hover img{transform:translateY(-4px)}
+.collect svg{display:block;margin:0 auto}.collect div{font-size:12px}
+.find{position:absolute;left:45%;bottom:46%;animation:drop 3.2s both;filter:drop-shadow(0 2px 2px #40210944)}
+@keyframes drop{0%{opacity:0}16%{opacity:1}45%,82%{transform:translate(21vw,39vw) rotate(25deg);opacity:1}100%{opacity:0;transform:translate(21vw,39vw)}}
+@keyframes breathe{to{transform:scaleY(1.012)}}.breathing{transform-origin:bottom;animation:breathe 1.95s ease-in-out infinite alternate}</style><link rel="stylesheet" href="album.css"><link rel="stylesheet" href="book.css">
+
+<script src="maps.js"></script><script src="cat.js"></script><script src="stride.js"></script><script src="ritual.js"></script><script src="ledge.js"></script>
+<body><script src="book.js"></script><script src="life.js"></script><script src="post.js"></script><script src="album.js"></script><script>
+const send=(key,value=0)=>window.webkit?.messageHandlers.pet.postMessage([key,value])
+let index=0,page=0,pic=0,lines=['我在呢','猪咪猪也在！','今天也认得你','再摸一下嘛','呼噜呼噜…'],timer,quiet=false
+const actions=[['🐟','开小鱼罐头'],['🧶','追光标 · 20 秒'],['🐾','击个掌'],['💤','睡个好觉'],['🌷','叫声猪咪猪'],['🐽','叫猪咪猪'],['🍅','陪你 25 分钟'],['🎲','随机换装'],["🔔","安静模式"],["🐈","去散散步"],["☀️","伸个懒腰"],["↔️","转个身"]]
+const memories=['粉色饭碗','从下巴看世界','晒太阳去','靠一会儿','躲在叶子后面','眯一只眼','散步的背影','红格小围脖']
+function panel(i,n=0,silent=false,focus=false){
+document.body.className='notebook';index=i;page=n;quiet=silent
+document.body.innerHTML=cover(n)
+let main=document.querySelector('main')
+if(!n){strip=Math.floor(coats.indexOf(i)/3)*3;closet()}
+if(n===1)main.innerHTML=[['陪我专注 25 分钟','结束专注'],['随机搭配'],['安静模式','恢复气泡'],['追光标'],['击掌'],['叫猪咪猪']].map((v,j)=>'<button class="letter" onclick="send(\'act\','+[6,7,8,1,2,5][j]+')">'+v[(j===0&&focus||j===2&&quiet)?1:0]+'</button>').join('')
+if(n===2)drawAlbum()
+drawExtra()
+}
+function album(d){pic=(pic+d)%8;drawAlbum()}
+function wear(i){
+ changeSet(i)
+ if(!document.querySelector('canvas')){
+ document.body.innerHTML='<div id="kitty"><canvas width="620" height="620"></canvas></div><div id="say"></div>';start()
+ }
+}
+function say(t){let a=document.querySelector('#say');if(!a)return;if(!t||quiet){a.className='';return}a.textContent=t;a.className='on';clearTimeout(timer);timer=setTimeout(()=>a.className='',3300)}
+function puff(sym,x=65,y=42){let a=document.createElement('div');a.className='particle';a.textContent="✧";a.style.left=x+'%';a.style.top=y+'%';document.body.append(a);setTimeout(()=>a.remove(),1650)}
+
+function react(m,t,sym,ms=2300){
+ signal(m,ms);say(t);if(sym)puff(sym)
+}
+function act(n){
+switch(n){
+case 0: react('happy lick','这罐是给猪咪猪的吗？');puff('🐟',41,76);break
+case 1:react('walk','把光标慢慢移开！','🧶');break
+case 2:react('wave','击掌！','🐾');break
+case 3:react('sleep','醒了再陪你','',0);break
+case 4:react('near','嗯，是你呀。','💕');break
+case 5:react('pig','到！今天不用称重吧？','🐽');break
+case 9:react('happy',lines[Math.floor(Math.random()*lines.length)],'❤️');break
+case 10:react('walk','尾巴有自己的想法！','✨');break
+case 11:react('held','','',0);break
+case 12:react('wave','抓住啦！','🧶');break
+case 13:react('stretch','到点啦，伸个懒腰！','🍅');break
+case 16:react('rest','呼噜噜噜噜…','💗',3200);setTimeout(()=>puff('💕',25,49),550);break
+case 18:react("stretch","伸个懒腰～");break
+case 20:play('spin',[...seq([4,3,2,1],[90,100,100,115],1),...pivot(-1),...seq([1,2,3,4],[125,120,110,115],-1)]);break
+case 14:say('双击照顾猪咪猪');break
+default:react('','','')
+}}
+
+</script>
